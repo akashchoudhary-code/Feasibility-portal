@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Airtel Enterprise | 100-Location Feasibility & WhatsApp Automation Portal</title>
+  
+  <!-- Leaflet Map CSS for interactive Pan-India GIS view -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- FontAwesome for clean professional enterprise icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <style>
+    :root {
+      --airtel-red: #e40000;
+      --airtel-red-dark: #b80000;
+      --airtel-red-light: #fef2f2;
+      --navy-950: #020617;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --navy-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --green-600: #16a34a;
+      --green-100: #dcfce7;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: #f8fafc;
+      color: var(--slate-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    header.top-nav {
+      background: var(--navy-900);
+      color: #fff;
+      border-bottom: 3px solid var(--airtel-red);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow-md);
+    }
+
+    .nav-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-badge {
+      background: var(--airtel-red);
+      color: #fff;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-logo-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title-wrap h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title-wrap p {
+      font-size: 12px;
+      color: var(--slate-400);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--airtel-red);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--airtel-red-dark);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-success {
+      background: var(--green-600);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--slate-700);
+      border-color: var(--slate-300);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-100);
+      border-color: var(--slate-400);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* Subheader & Customer Project Context */
+    .project-strip {
+      background: #fff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 24px;
+    }
+
+    .project-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--slate-500);
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chip-green {
+      background: var(--green-100);
+      color: var(--green-600);
+    }
+
+    .chip-amber {
+      background: var(--amber-100);
+      color: var(--amber-600);
+    }
+
+    .chip-red {
+      background: var(--airtel-red-light);
+      color: var(--airtel-red);
+    }
+
+    .chip-blue {
+      background: var(--blue-100);
+      color: var(--blue-600);
+    }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--slate-200);
+      background: #fff;
+      padding: 0 24px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tab-btn {
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--airtel-red);
+      background: var(--slate-50);
+    }
+
+    .tab-btn.active {
+      color: var(--airtel-red);
+      border-bottom-color: var(--airtel-red);
+      background: var(--slate-50);
+    }
+
+    .badge-count {
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tab-btn.active .badge-count {
+      background: var(--airtel-red);
+      color: #fff;
+    }
+
+    /* Main Content Layout */
+    main.main-content {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Real-Time KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--slate-300);
+    }
+
+    .kpi-card.accent-red::before { background: var(--airtel-red); }
+    .kpi-card.accent-green::before { background: var(--green-600); }
+    .kpi-card.accent-amber::before { background: var(--amber-600); }
+    .kpi-card.accent-blue::before { background: var(--blue-600); }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy-900);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    /* Card Panels */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #fff;
+    }
+
+    .card-title-group h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-group p {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    /* Toolbar Controls */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 280px;
+      max-width: 420px;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      font-size: 13.5px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-input-wrap input:focus {
+      border-color: var(--airtel-red);
+      box-shadow: 0 0 0 3px rgba(228, 0, 0, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select.form-select {
+      padding: 10px 14px;
+      font-size: 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--slate-700);
+      outline: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    select.form-select:focus {
+      border-color: var(--airtel-red);
+      box-shadow: 0 0 0 3px rgba(228, 0, 0, 0.1);
+    }
+
+    /* Table Styles with Clickable Inline Edit styling */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--navy-800);
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--slate-200);
+      border-right: 1px solid var(--slate-100);
+      color: var(--slate-800);
+      vertical-align: middle;
+    }
+
+    table.data-table tr:hover td {
+      background: var(--slate-50);
+    }
+
+    table.data-table tr.flash-update td {
+      animation: highlightPulse 2s ease-out;
+    }
+
+    @keyframes highlightPulse {
+      0% { background: #dcfce7; }
+      100% { background: transparent; }
+    }
+
+    /* Interactive / Editable Indicator */
+    .editable-cell {
+      position: relative;
+      cursor: pointer;
+      background: #fdfdfd;
+      transition: background 0.2s;
+    }
+
+    .editable-cell:hover {
+      background: #fdf6f0 !important;
+      box-shadow: inset 0 0 0 2px var(--amber-600);
+    }
+
+    .editable-cell::after {
+      content: "✎";
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--slate-400);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .editable-cell:hover::after {
+      opacity: 1;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-feasible {
+      background: var(--green-100);
+      color: var(--green-600);
+      border: 1px solid rgba(22, 163, 74, 0.2);
+    }
+
+    .badge-amber {
+      background: var(--amber-100);
+      color: var(--amber-600);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .badge-red {
+      background: var(--airtel-red-light);
+      color: var(--airtel-red);
+      border: 1px solid rgba(228, 0, 0, 0.2);
+    }
+
+    .badge-pending {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-300);
+    }
+
+    .badge-triggered {
+      background: var(--blue-100);
+      color: var(--blue-600);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    /* Toast Notification system */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .custom-toast {
+      background: var(--navy-900);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 320px;
+      max-width: 480px;
+      border-left: 4px solid var(--airtel-red);
+      animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: auto;
+    }
+
+    .custom-toast.green { border-left-color: var(--green-600); }
+    .custom-toast.blue { border-left-color: var(--blue-600); }
+    .custom-toast.amber { border-left-color: var(--amber-600); }
+
+    @keyframes slideInUp {
+      from { transform: translateY(100%) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* WhatsApp Simulator Panel Layout */
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 992px) {
+      .simulator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phone-mockup {
+      width: 100%;
+      max-width: 360px;
+      margin: 0 auto;
+      background: #111;
+      border-radius: 36px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 0 0 2px #333;
+    }
+
+    .phone-screen {
+      background: #e5ddd5;
+      border-radius: 26px;
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wa-header {
+      background: #075e54;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wa-avatar {
+      width: 38px;
+      height: 38px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--airtel-red);
+      border: 2px solid #25d366;
+    }
+
+    .wa-title h4 {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wa-verified {
+      color: #25d366;
+      font-size: 12px;
+    }
+
+    .wa-status {
+      font-size: 10.5px;
+      opacity: 0.8;
+    }
+
+    .wa-chat-body {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-image: radial-gradient(#d1c7bd 1.1px, transparent 1.1px);
+      background-size: 14px 14px;
+    }
+
+    .wa-date-pill {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      color: var(--slate-600);
+      font-weight: 600;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+    }
+
+    .wa-bubble {
+      max-width: 85%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      position: relative;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+    }
+
+    .wa-bubble-incoming {
+      background: #fff;
+      align-self: flex-start;
+      border-top-left-radius: 0;
+    }
+
+    .wa-bubble-outgoing {
+      background: #dcf8c6;
+      align-self: flex-end;
+      border-top-right-radius: 0;
+    }
+
+    .wa-time {
+      font-size: 9px;
+      color: #777;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .wa-location-card {
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      margin-top: 4px;
+    }
+
+    .wa-map-preview {
+      height: 100px;
+      background: #d4e6f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2980b9;
+      font-size: 24px;
+    }
+
+    .wa-loc-meta {
+      padding: 6px 10px;
+    }
+
+    .wa-loc-title {
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #111;
+    }
+
+    .wa-loc-coords {
+      font-size: 10px;
+      color: #555;
+      font-family: monospace;
+    }
+
+    .wa-footer {
+      background: #f0f0f0;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-btn-attach {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      color: #555;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .wa-btn-send-loc {
+      flex: 1;
+      background: #128c7e;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .wa-btn-send-loc:hover {
+      background: #075e54;
+    }
+
+    /* Code & JSON styling */
+    .code-viewer {
+      background: var(--navy-950);
+      color: #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: "SFMono-Regular", Consolas, Menlo, Monaco, monospace;
+      font-size: 11.5px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* GIS Leaflet Map Container */
+    #feasibilityMap {
+      height: 460px;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      z-index: 10;
+    }
+
+    /* Workflow Stepper */
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step-box {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: relative;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--navy-700);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-box.active .step-num {
+      background: var(--airtel-red);
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 11.5px;
+      color: var(--slate-600);
+    }
+
+    /* Split Dashboard layout */
+    .dash-split-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 992px) {
+      .dash-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Modal Overlay styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #fff;
+      border-radius: var(--radius-md);
+      max-width: 640px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalSlide 0.2s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--navy-900);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--airtel-red);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Chart Containers */
+    .chart-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    /* Drag-and-drop / Ingestion area */
+    .ingest-zone {
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      background: var(--slate-50);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ingest-zone:hover {
+      border-color: var(--airtel-red);
+      background: var(--airtel-red-light);
+    }
+
+    .ingest-icon {
+      font-size: 32px;
+      color: var(--slate-400);
+      margin-bottom: 10px;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--slate-100);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--slate-300);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--slate-400);
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- Top Global Header -->
+  <header class="top-nav">
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="brand-logo-badge">
+          airtel <span>BUSINESS</span>
+        </div>
+        <div class="brand-title-wrap">
+          <h1>Multi-Site Feasibility & WhatsApp Geolocation Engine</h1>
+          <p>Centralized SPOC Location Collection • Live Coordinate Translation • Airtel GIS PoP Analysis</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-sm" id="btnShareForm" onclick="openShareModal()">
+          <i class="fa-solid fa-link"></i> Share Portal Link
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnDispatchBatch" onclick="triggerCentralWhatsAppPings()">
+          <i class="fa-solid fa-paper-plane"></i> Dispatch WhatsApp to 100 SPOCs
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Customer Project Context Bar -->
+  <div class="project-strip">
+    <div class="project-container">
+      <div class="project-meta">
+        <div class="meta-item">
+          <span class="meta-label">Customer Account</span>
+          <span class="meta-val"><i class="fa-solid fa-building-flag" style="color: var(--airtel-red);"></i> Blinkit</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Project Scope</span>
+          <span class="meta-val"><i class="fa-solid fa-route"></i> 100 Smart Point Stores (Pan-India)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Central Customer SPOC</span>
+          <span class="meta-val"><i class="fa-solid fa-user-tie"></i> Akash Choudhary (akash1.choudhary@airtel.com)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Airtel Account Manager</span>
+          <span class="meta-val"><i class="fa-solid fa-headset"></i> National Enterprise Delivery</span>
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="chip chip-green"><i class="fa-solid fa-circle-check"></i> Airtel IQ API Active</span>
+        <span class="chip chip-blue"><i class="fa-solid fa-location-crosshairs"></i> WGS84 Geocoding Active</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="btnTrackerTab" onclick="switchTab('trackerTab')">
+      <i class="fa-solid fa-table-list"></i> Central Master Feasibility Tracker <span class="badge-count" id="badgeTotalSites">100</span>
+    </button>
+    <button class="tab-btn" id="btnIntakeTab" onclick="switchTab('spocIntakeTab')">
+      <i class="fa-solid fa-users-gear"></i> Customer SPOC Intake & Ingestion
+    </button>
+    <button class="tab-btn" id="btnSimulatorTab" onclick="switchTab('simulatorTab')">
+      <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 15px;"></i> Interactive WhatsApp SPOC Simulator
+    </button>
+    <button class="tab-btn" id="btnMapTab" onclick="switchTab('mapTab')">
+      <i class="fa-solid fa-map-location-dot"></i> Pan-India GIS Feasibility Map
+    </button>
+    <button class="tab-btn" id="btnSopTab" onclick="switchTab('sopTab')">
+      <i class="fa-solid fa-book-open"></i> Airtel IQ Integration Specs & SOP
+    </button>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+
+    <!-- Prototype Sandbox Notice Bar -->
+    <div style="background: var(--airtel-red-light); border-left: 4px solid var(--airtel-red); padding: 16px 20px; border-radius: var(--radius-sm); margin-bottom: 24px; font-size: 13.5px; color: var(--navy-900);">
+      <h3 style="font-size: 15px; font-weight: 700; color: var(--airtel-red); margin-bottom: 6px;"><i class="fa-solid fa-cloud-arrow-up"></i> 🚀 Ready to Deploy to Real Blinkit SPOCs?</h3>
+      <p style="margin-bottom: 12px; color: var(--slate-700);">
+        Because this application is running inside a sandboxed browser preview, it cannot send real outbound WhatsApp messages to physical phones directly from this page. To deploy this platform live for Blinkit today, follow these simple setup steps:
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px;">
+        <div style="background: #fff; padding: 12px; border-radius: 6px; border: 1px solid var(--slate-200);">
+          <strong style="font-size: 13px; color: var(--airtel-red);">Step 1: Download This Portal</strong>
+          <p style="font-size: 11.5px; color: var(--slate-600); margin-top: 4px;">Click the <b>Download</b> icon (arrow pointing down) in the top-right toolbar. This saves the entire interactive console as a standalone <code>index.html</code> file on your computer.</p>
+        </div>
+        <div style="background: #fff; padding: 12px; border-radius: 6px; border: 1px solid var(--slate-200);">
+          <strong style="font-size: 13px; color: var(--airtel-red);">Step 2: Spin Up the Webhook Backend</strong>
+          <p style="font-size: 11.5px; color: var(--slate-600); margin-top: 4px;">Copy the production-ready <b>Node.js/Express server script</b> from the <b>Specs & SOP</b> tab. Host it for free on <a rel="noopener" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">Glitch.com</a> or <a rel="noopener" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">Replit.com</a> to get a live URL.</p>
+        </div>
+        <div style="background: #fff; padding: 12px; border-radius: 6px; border: 1px solid var(--slate-200);">
+          <strong style="font-size: 13px; color: var(--airtel-red);">Step 3: Hook Up Airtel IQ</strong>
+          <p style="font-size: 11.5px; color: var(--slate-600); margin-top: 4px;">Log in to your <b>Airtel IQ Business Console</b>, select your WhatsApp Number, and paste your live Glitch/Replit URL as the inbound message webhook receiver.</p>
+        </div>
+      </div>
+      <p style="font-size: 12px; font-weight: 600; color: var(--slate-600);">
+        💡 <b>How to test with your actual phone (e.g. 8449558222):</b> Switch to the <b>WhatsApp SPOC Simulator</b> tab, select any store, enter your phone number, and tap <b>"Send Current Location"</b> to see exactly how Airtel converts the coordinates and plots feasibility!
+      </p>
+    </div>
+
+    <!-- TAB 1: Central Master Feasibility Tracker -->
+    <div id="trackerTab" class="tab-pane active">
+      
+      <!-- Top Operational Workflow Explanation -->
+      <div class="workflow-steps">
+        <div class="step-box active">
+          <div class="step-num">1</div>
+          <div class="step-title">Central SPOC Enters Contacts</div>
+          <div class="step-desc">Enter Name & WhatsApp mobile number for all 100 store SPOCs via the Intake form or Excel copy-paste.</div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">2</div>
+          <div class="step-title">Central WhatsApp Trigger</div>
+          <div class="step-desc">Airtel IQ dispatches interactive template pings: <i>"Please share location only when standing inside the store."</i></div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">3</div>
+          <div class="step-title">Local SPOC Taps "Current Location"</div>
+          <div class="step-desc">SPOC reaches the site premises, taps paperclip ➔ Location on WhatsApp. Zero login or app installs needed.</div>
+        </div>
+        <div class="step-box active">
+          <div class="step-num">4</div>
+          <div class="step-title">Automatic GIS Feasibility</div>
+          <div class="step-desc">Airtel IQ webhook parses incoming floats, computes fiber POP/NLD buffer, and returns instant results.</div>
+        </div>
+      </div>
+
+      <!-- Real-Time KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card accent-blue">
+          <div class="kpi-title">Total Planned Sites <span>🏢</span></div>
+          <div class="kpi-value" id="kpiTotalSites">100</div>
+          <div class="kpi-sub">Across 20 Telecom Circles in India</div>
+        </div>
+        <div class="kpi-card accent-green">
+          <div class="kpi-title">Locations Shared (Captured) <span>📍</span></div>
+          <div class="kpi-value" id="kpiLocationsCaptured">70</div>
+          <div class="kpi-sub"><span id="kpiCapturedPct">70%</span> Geolocation Capture Rate</div>
+        </div>
+        <div class="kpi-card accent-green">
+          <div class="kpi-title">🟢 Feasible (Direct Fiber) <span>⚡</span></div>
+          <div class="kpi-value" id="kpiFeasibleCount">59</div>
+          <div class="kpi-sub">PoP ≤ 150m (SLA: 5-7 Days)</div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div class="kpi-title">🟡 Amber (Survey / RoW Needed) <span>🚧</span></div>
+          <div class="kpi-value" id="kpiAmberCount">10</div>
+          <div class="kpi-sub">PoP 151m–500m (Civil Trenching)</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="kpi-title">🔴 Red (Alternative Product) <span>📡</span></div>
+          <div class="kpi-value" id="kpiRedCount">1</div>
+          <div class="kpi-sub">PoP > 500m (5G AirFiber / LEO Satellite)</div>
+        </div>
+      </div>
+
+      <!-- Split Layout with Live Charts and Activity Feed -->
+      <div class="dash-split-grid">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2><i class="fa-solid fa-chart-pie" style="color: var(--airtel-red);"></i> Real-Time Analytics</h2>
+              <p>Dynamic charts reflecting current feasibility capture and circle-level success rate.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+              <div>
+                <h4 style="font-size: 12px; font-weight: 700; color: var(--slate-500); margin-bottom: 12px; text-transform: uppercase;">Feasibility Category Breakdown</h4>
+                <div class="chart-box">
+                  <canvas id="feasibilityChart"></canvas>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size: 12px; font-weight: 700; color: var(--slate-500); margin-bottom: 12px; text-transform: uppercase;">Completion Progress by Top Circles</h4>
+                <div class="chart-box">
+                  <canvas id="circleProgressChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Webhook / Activity feed -->
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2><i class="fa-solid fa-bolt" style="color: var(--amber-600);"></i> Live Inbound Feed</h2>
+              <p>Real-time log of incoming WhatsApp Geolocation webhooks received by Airtel.</p>
+            </div>
+          </div>
+          <div class="card-body" style="height: 240px; overflow-y: auto;">
+            <div class="activity-feed" id="activityFeed">
+              <!-- Dynamically populated activity logs -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Feasibility Table Panel -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2><i class="fa-solid fa-list-check"></i> Master Location & Feasibility Tracker (100 Sites)</h2>
+            <p>💡 Tip: Click on any SPOC Name, Phone, Latitude, Longitude, or Distance cell to edit/update inline! Press Enter to save.</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="btn btn-outline btn-sm" onclick="addNewLocationPrompt()">
+              <i class="fa-solid fa-circle-plus"></i> Add New Location
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="triggerSimulatedIncomingPing()">
+              <i class="fa-solid fa-rotate"></i> Simulate Inbound Ping
+            </button>
+            <button class="btn btn-success btn-sm" onclick="exportToCSV()">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          
+          <!-- Filter / Search Controls -->
+          <div class="toolbar">
+            <div class="search-input-wrap">
+              <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <input type="text" id="searchInput" placeholder="Search by Site ID, City, Branch Name, or SPOC..." oninput="renderTable()">
+            </div>
+            <div class="filter-group">
+              <select class="form-select" id="filterCircle" onchange="renderTable()">
+                <option value="ALL">All Telecom Circles</option>
+                <option value="Delhi NCR">Delhi NCR</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+              </select>
+
+              <select class="form-select" id="filterFeasibility" onchange="renderTable()">
+                <option value="ALL">All Feasibility Statuses</option>
+                <option value="Feasible (Fiber Direct)">🟢 Feasible (Fiber Direct ≤150m)</option>
+                <option value="Amber (Survey/Civil Req.)">🟡 Amber (Survey Req. 151-500m)</option>
+                <option value="Red (AirFiber/Satellite Req.)">🔴 Red (Alternate Tech >500m)</option>
+                <option value="Pending Coordinates">⏳ Awaiting SPOC Location</option>
+              </select>
+
+              <select class="form-select" id="filterTrigger" onchange="renderTable()">
+                <option value="ALL">All WhatsApp Trigger States</option>
+                <option value="Location Received">Location Received</option>
+                <option value="Triggered">Triggered / Waiting Visit</option>
+                <option value="Trigger Queued">Trigger Queued</option>
+                <option value="Pending Data">Pending Contact Entry</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="table-container">
+            <table class="data-table" id="masterTable">
+              <thead>
+                <tr>
+                  <th>Site ID</th>
+                  <th>Store / Branch Name</th>
+                  <th>City & Circle</th>
+                  <th>Local SPOC Name</th>
+                  <th>WhatsApp Mobile</th>
+                  <th>WhatsApp Trigger</th>
+                  <th>Site Coordinates (Lat, Long)</th>
+                  <th>Distance to Fiber PoP</th>
+                  <th>Feasibility Result</th>
+                  <th>Recommended Airtel Tech</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="trackerTableBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: Customer SPOC Intake & Bulk Entry -->
+    <div id="spocIntakeTab" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2><i class="fa-solid fa-user-gear" style="color: var(--airtel-red);"></i> Central SPOC Contact Ingestion</h2>
+            <p>The Central SPOC of the customer fills or pastes the Local Site Coordinator names & WhatsApp numbers below.</p>
+          </div>
+          <button class="btn btn-success btn-sm" onclick="bulkSaveSPOCs()">
+            <i class="fa-solid fa-floppy-disk"></i> Save & Sync All Contacts
+          </button>
+        </div>
+        <div class="card-body">
+          
+          <div style="background: var(--navy-100); border-left: 4px solid var(--airtel-red); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 24px;">
+            <h4 style="font-size: 14px; font-weight: 700; color: var(--navy-900); margin-bottom: 4px;">
+              <i class="fa-solid fa-circle-info"></i> How Central SPOC Floats The 100 Requests:
+            </h4>
+            <p style="font-size: 12.5px; color: var(--slate-700);">
+              As the Central Customer SPOC, you only need to populate the <b>Local SPOC Name</b> and <b>WhatsApp Number</b> for your 100 locations. 
+              Once saved, click <b>"Dispatch WhatsApp Triggers"</b>. Our central Airtel IQ engine will automatically send the customized WhatsApp bot prompt to each coordinator.
+            </p>
+          </div>
+
+          <!-- Quick Fill Form for Unassigned Sites -->
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <h3 style="font-size: 14.5px; font-weight: 700; color: var(--navy-800);"><i class="fa-solid fa-hourglass-half"></i> Locations Awaiting Contact Configuration:</h3>
+            <span style="font-size: 12px; color: var(--slate-500);">Only showing entries that need SPOC assignment</span>
+          </div>
+
+          <div class="table-container" style="margin-bottom: 24px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Site ID</th>
+                  <th>Branch / Store Name</th>
+                  <th>City</th>
+                  <th>Circle</th>
+                  <th>Enter Local SPOC Name</th>
+                  <th>Enter SPOC WhatsApp No. (+91)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="intakeTableBody">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bulk Paste Box -->
+          <div class="ingest-zone" onclick="focusPasteArea()">
+            <div class="ingest-icon"><i class="fa-solid fa-file-excel"></i></div>
+            <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--navy-800);">Bulk Copy-Paste From Excel / Roster</h4>
+            <p style="font-size: 12px; color: var(--slate-600); margin-bottom: 12px;">
+              Copy columns: <code>Site ID | SPOC Name | WhatsApp Number</code> from Excel, paste below and click Import.
+            </p>
+            <textarea id="bulkPasteArea" rows="4" class="form-control" placeholder="LOC-096, Rajesh Gupta, 919829099001&#10;LOC-097, Sunita Verma, 919839099002&#10;LOC-098, Kuldeep Singh, 919814099003" style="font-family: monospace; font-size: 12px; max-width: 600px; margin: 0 auto; display: block;" onclick="event.stopPropagation();"></textarea>
+            <button class="btn btn-outline btn-sm" onclick="parseBulkPaste(); event.stopPropagation();" style="margin-top: 14px;">
+              <i class="fa-solid fa-file-import"></i> Import Pasted Contacts
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: WhatsApp SPOC Simulator & Webhook Test -->
+    <div id="simulatorTab" class="tab-pane">
+      <div class="simulator-grid">
+        
+        <!-- Left: Interactive Mobile Mockup -->
+        <div class="phone-mockup">
+          <div class="phone-screen">
+            
+            <!-- WhatsApp Chat Header -->
+            <div class="wa-header">
+              <div class="wa-avatar">airtel</div>
+              <div class="wa-title">
+                <h4>Airtel Business <span class="wa-verified"><i class="fa-solid fa-circle-check"></i></span></h4>
+                <span class="wa-status">Official Business Account</span>
+              </div>
+            </div>
+
+            <!-- Chat Content Body -->
+            <div class="wa-chat-body" id="waChatBody">
+              <div class="wa-date-pill">TODAY</div>
+
+              <!-- Bot Outbound Message -->
+              <div class="wa-bubble wa-bubble-incoming">
+                <strong>Airtel Feasibility Bot</strong><br>
+                Dear <span id="waSimSpocName">Rohit Malhotra</span> (Site Coordinator), Greetings from Airtel Business!<br><br>
+                You have been registered for internet installation at <b><span id="waSimSiteName">Connaught Place Flagship (LOC-001)</span></b>.<br><br>
+                📍 <b>ACTION REQUIRED:</b><br>
+                When you are physically standing inside the store / office floor, please tap <b>Attach 📎 ➔ Location ➔ "Send Your Current Location"</b>.<br><br>
+                <i>⚠️ Please send static Current Location (do not send Live Location).</i>
+                <div class="wa-time" id="waMsgTime">10:14 AM</div>
+              </div>
+
+              <!-- SPOC Dynamic Response / Bubble -->
+              <div id="waOutgoingBubbleArea">
+                <!-- User location card appears here -->
+              </div>
+            </div>
+
+            <!-- WhatsApp Actions Footer -->
+            <div class="wa-footer">
+              <button class="wa-btn-attach" title="Attach Menu" onclick="simulateAttachClick()"><i class="fa-solid fa-paperclip"></i></button>
+              <button class="wa-btn-send-loc" onclick="executeSimulatorSendLocation()">
+                <i class="fa-solid fa-location-arrow"></i> Send My Current Location
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Simulator Controls & Inbound Webhook Parser -->
+        <div>
+          
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2><i class="fa-solid fa-sliders"></i> Interactive SPOC Testing & Webhook Console</h2>
+                <p>Simulate any of the 100 SPOCs sharing their location or test with your real device GPS.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              
+              <div class="form-row" style="margin-bottom: 16px;">
+                <div class="form-group">
+                  <label>Select Target Site to Test:</label>
+                  <select class="form-control" id="simSiteSelector" onchange="updateSimulatorSite()">
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Custom Simulator Phone Number (Enter <b>8449558222</b> or any number):</label>
+                  <input type="text" id="simCustomPhone" class="form-control" value="8449558222" oninput="updateSimulatorSite()">
+                </div>
+              </div>
+
+              <div class="form-row" style="margin-bottom: 16px;">
+                <div class="form-group">
+                  <label>Simulate GPS Coordinate Source:</label>
+                  <select class="form-control" id="simCoordSource">
+                    <option value="preset">Use Site Presets (Pre-mapped Indian Branch GPS)</option>
+                    <option value="browser">Use Real Browser GPS (navigator.geolocation)</option>
+                    <option value="random">Simulate Random New Coordinates in City</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="executeSimulatorSendLocation()">
+                  <i class="fa-brands fa-whatsapp"></i> Trigger "Send Current Location" on Phone
+                </button>
+                <button class="btn btn-outline" onclick="testLiveDeviceGPS()">
+                  <i class="fa-solid fa-location-crosshairs"></i> Test Live Device GPS (Browser Geolocation)
+                </button>
+                <button class="btn btn-outline" onclick="resetSimulatorChat()">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Reset Chat Mockup
+                </button>
+              </div>
+
+              <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--navy-900);">
+                Airtel IQ Inbound Webhook Payload (Real-time JSON Extraction):
+              </h4>
+              <p style="font-size: 12px; color: var(--slate-600); margin-bottom: 10px;">
+                This structured JSON is transmitted by WhatsApp to Airtel's webhook when the SPOC sends their location pin:
+              </p>
+
+              <div class="code-viewer" id="webhookCodeViewer">
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "contacts": [{ "profile": { "name": "Rohit Malhotra" }, "wa_id": "918449558222" }],
+            "messages": [
+              {
+                "from": "918449558222",
+                "id": "wamid.HBgLMjU1NDk5...",
+                "timestamp": "1734164400",
+                "type": "location",
+                "location": {
+                  "latitude": 28.6315,
+                  "longitude": 77.2167,
+                  "name": "Connaught Place Inner Circle",
+                  "address": "Inner Circle, Block B, CP, New Delhi 110001"
+                }
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}
+              </div>
+
+              <div style="margin-top: 14px; background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: var(--radius-sm);">
+                <div style="font-size: 12px; font-weight: 700; color: var(--navy-800); margin-bottom: 4px;">
+                  Automatic Backend Translation:
+                </div>
+                <div style="font-size: 12px; color: var(--slate-700);" id="backendTranslationSummary">
+                  <code>messages[0].from</code> ➔ Matches <b>LOC-001 (Connaught Place)</b><br>
+                  <code>messages[0].location.latitude</code> ➔ <b>28.6315°N</b><br>
+                  <code>messages[0].location.longitude</code> ➔ <b>77.2167°E</b><br>
+                  <code>GIS PoP Radial Buffer</code> ➔ <b>45 meters</b> ➔ <span class="chip chip-green">Feasible (Fiber Direct)</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 4: Pan-India GIS Feasibility Map -->
+    <div id="mapTab" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Interactive Pan-India GIS Feasibility Map</h2>
+            <p>Visual geographic distribution of all captured location pins against Airtel Enterprise fiber rings.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span style="font-size: 12px; display: flex; align-items: center; gap: 4px;"><span style="color: #16a34a;">●</span> Green (≤150m)</span>
+            <span style="font-size: 12px; display: flex; align-items: center; gap: 4px;"><span style="color: #d97706;">●</span> Amber (151-500m)</span>
+            <span style="font-size: 12px; display: flex; align-items: center; gap: 4px;"><span style="color: #e40000;">●</span> Red (>500m)</span>
+            <button class="btn btn-outline btn-sm" onclick="recenterMap()">🗺️ Fit All Pins</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding: 12px;">
+          <div id="feasibilityMap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Airtel IQ API Specs & Field SOP -->
+    <div id="sopTab" class="tab-pane">
+      
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Airtel IQ WhatsApp Integration & Field SOP Guide</h2>
+            <p>Ready-to-deploy WhatsApp templates, coordinate bounding validation, and PoP SLA matrix.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          
+          <div class="kpi-grid" style="margin-bottom: 20px;">
+            <div class="kpi-card">
+              <div class="kpi-title">Feasible (Direct Fiber)</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--green-600);">≤ 150 meters</div>
+              <div class="kpi-sub">SLA: 5 to 7 Working Days (Direct splice from Airtel Manhole)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Amber (Survey Required)</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--amber-600);">151 – 500 meters</div>
+              <div class="kpi-sub">SLA: 14 to 21 Working Days (Road-cutting RoW civil approvals)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-title">Red (Challenging / Remote)</div>
+              <div style="font-size: 18px; font-weight: 800; color: var(--airtel-red);">> 500 meters</div>
+              <div class="kpi-sub">SLA: 21 to 30 Days (Airtel 5G AirFiber / Satellite LEO backup)</div>
+            </div>
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--navy-900); margin-bottom: 12px;">
+            Crucial Field Instructions for 100 Site SPOCs (Do's & Don'ts):
+          </h3>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div style="background: var(--green-100); border: 1px solid rgba(22, 163, 74, 0.2); border-radius: var(--radius-sm); padding: 14px;">
+              <h4 style="font-size: 13px; font-weight: 700; color: var(--green-600); margin-bottom: 6px;">
+                ✅ DO: Stand Inside the Physical Premises
+              </h4>
+              <p style="font-size: 12px; color: #166534; line-height: 1.4;">
+                • Stand right inside the proposed IT rack / server room or front reception area.<br>
+                • Keep phone GPS set to <b>"High Accuracy"</b> mode for 3-meter pinpoint accuracy.<br>
+                • Ensure cellular data or store Wi-Fi is active when tapping send.
+              </p>
+            </div>
+
+            <div style="background: var(--airtel-red-light); border: 1px solid rgba(228, 0, 0, 0.2); border-radius: var(--radius-sm); padding: 14px;">
+              <h4 style="font-size: 13px; font-weight: 700; color: var(--airtel-red); margin-bottom: 6px;">
+                ❌ DON'T: Never Share "Live Location" or Remote Pings
+              </h4>
+              <p style="font-size: 12px; color: #991b1b; line-height: 1.4;">
+                • <b>Do NOT tap "Share Live Location"</b> (15 min / 1 hour / 8 hour continuous tracking session). The API specifically parses static Current Location pins.<br>
+                • <b>Do NOT pick a nearby hotel/restaurant</b> from the suggested search list. Always tap the top pin button.<br>
+                • Never share from home or while in transit.
+              </p>
+            </div>
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--navy-900); margin-bottom: 10px;">
+            Airtel IQ HSM Template (Approved Message Format):
+          </h3>
+          <div class="code-viewer">
+Template Name: airtel_site_feasibility_trigger_v1
+Category: UTILITY
+Language: en_US / hi_IN
+
+Body Text:
+"Dear {{1}}, Greetings from Airtel Business. You have been nominated as the site coordinator for Airtel Internet setup at {{2}} (Site ID: {{3}}). 
+
+📍 When you are physically inside the store/office premises, please reply to this chat by sharing your CURRENT LOCATION (Tap 📎 ➔ Location ➔ 'Send Your Current Location'). 
+
+Thank you, Airtel Enterprise Delivery Team."
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--navy-900); margin-top: 24px; margin-bottom: 10px;">
+            <i class="fa-solid fa-terminal"></i> Production Node.js Webhook Server (Workable Backend Model):
+          </h3>
+          <p style="font-size: 12px; color: var(--slate-600); margin-bottom: 10px;">
+            Copy-paste and run this Node.js Express server to parse real coordinate pings from your Airtel IQ WhatsApp number and log feasibility in your database:
+          </p>
+          <div class="code-viewer">
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+// Airtel PoP / ODF GPS Coordinates
+const AIRTEL_POP_LAT = 28.6315;
+const AIRTEL_POP_LNG = 77.2167;
+
+// Haversine distance calculator
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371e3; // meters
+  const phi1 = lat1 * Math.PI/180;
+  const phi2 = lat2 * Math.PI/180;
+  const deltaPhi = (lat2-lat1) * Math.PI/180;
+  const deltaLambda = (lon2-lon1) * Math.PI/180;
+
+  const a = Math.sin(deltaPhi/2) * Math.sin(deltaPhi/2) +
+            Math.cos(phi1) * Math.cos(phi2) *
+            Math.sin(deltaLambda/2) * Math.sin(deltaLambda/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+  return R * c; // in meters
+}
+
+// WhatsApp Webhook receiver
+app.post('/webhook/airtel-iq', (req, res) => {
+  try {
+    const entry = req.body.entry?.[0];
+    const message = entry?.changes?.[0]?.value?.messages?.[0];
+
+    if (message && message.type === 'location') {
+      const fromPhone = message.from;
+      const { latitude, longitude, name, address } = message.location;
+
+      // 1. Calculate distance to nearest Airtel Fiber PoP
+      const distance = calculateDistance(latitude, longitude, AIRTEL_POP_LAT, AIRTEL_POP_LNG);
+
+      // 2. Classify Feasibility Status
+      let status = "RED (Alternative Tech Req.)";
+      if (distance <= 150) status = "GREEN (Feasible)";
+      else if (distance <= 500) status = "AMBER (Survey Required)";
+
+      console.log(`[Airtel GIS] Match Phone: ${fromPhone} | Coordinates: ${latitude}, ${longitude}`);
+      console.log(`[Airtel GIS] Buffer Distance: ${distance.toFixed(1)}m | Status: ${status}`);
+
+      // 3. TODO: Update your internal database / CRM with results here
+
+      return res.status(200).json({ status: 'success', distance, feasibility: status });
+    }
+    res.status(200).send('Event received but not a location message');
+  } catch (err) {
+    console.error('Error handling webhook:', err);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+app.listen(3000, () => console.log('Airtel IQ Feasibility Webhook receiver listening on port 3000'));
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Share Portal with Customer Central SPOC</h3>
+        <button class="modal-close" onclick="closeShareModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 14px;">
+          Send this direct portal link to your customer's Central SPOC (e.g. Akash Choudhary). They can enter or paste their 100 SPOC mobile numbers and initiate the automated WhatsApp dispatch:
+        </p>
+
+        <div class="form-group">
+          <label>Unique Customer Feasibility Form URL:</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" class="form-control" id="portalShareUrl" readonly value="about:invalid#zPythonSafez">
+            <button class="btn btn-primary" onclick="copyShareUrl()">Copy</button>
+          </div>
+        </div>
+
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: var(--radius-sm); font-size: 12px; color: var(--slate-600);">
+          <b>Authentication & Security:</b> Form is pre-scoped to Blinkit's 100 locations. Only approved Central SPOC numbers can authorize the WhatsApp broadcast.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeShareModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Location Modal -->
+  <div class="modal-overlay" id="addLocationModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add New Store Location</h3>
+        <button class="modal-close" onclick="closeAddModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Site ID</label>
+            <input type="text" id="newSiteId" class="form-control" value="LOC-101">
+          </div>
+          <div class="form-group">
+            <label>Branch / Store Name</label>
+            <input type="text" id="newBranchName" class="form-control" placeholder="e.g. Smart Point MG Road">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Telecom Circle</label>
+            <select id="newCircle" class="form-control">
+              <option value="Delhi NCR">Delhi NCR</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" id="newCity" class="form-control" placeholder="e.g. Jaipur">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Local SPOC Name</label>
+            <input type="text" id="newSpocName" class="form-control" placeholder="e.g. Ramesh Kumar">
+          </div>
+          <div class="form-group">
+            <label>SPOC WhatsApp Mobile</label>
+            <input type="text" id="newSpocPhone" class="form-control" placeholder="e.g. 919811204099">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewLocation()">Save Site</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Leaflet Map JS & ChartJS for responsive live stats -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // 100 Initial Curated Locations across India with realistic coordinates, distances, and statuses
+    const INITIAL_LOCATIONS = [
+      { id: "LOC-001", name: "Connaught Place Flagship", circle: "Delhi NCR", city: "New Delhi", spoc: "Rohit Malhotra", phone: "8449558222", trigger: "Location Received", visit: "On-Site & Shared", lat: 28.6315, lng: 77.2167, dist: 45, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-002", name: "DLF Cyber City Tech Hub", circle: "Delhi NCR", city: "Gurugram", spoc: "Pooja Verma", phone: "919811204012", trigger: "Location Received", visit: "On-Site & Shared", lat: 28.4908, lng: 77.0894, dist: 60, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-003", name: "Noida Sector 62 Office", circle: "Delhi NCR", city: "Noida", spoc: "Vikas Tiwari", phone: "919811204013", trigger: "Location Received", visit: "On-Site & Shared", lat: 28.6279, lng: 77.3688, dist: 80, product: "500 Mbps SD-WAN" },
+      { id: "LOC-004", name: "Faridabad Logistics Park", circle: "Delhi NCR", city: "Faridabad", spoc: "Amit Rawat", phone: "919811204014", trigger: "Location Received", visit: "On-Site & Shared", lat: 28.3782, lng: 77.3155, dist: 280, product: "200 Mbps Primary + 5G" },
+      { id: "LOC-005", name: "Nariman Point Finance Hub", circle: "Mumbai", city: "Mumbai", spoc: "Rajesh Deshmukh", phone: "919820011001", trigger: "Location Received", visit: "On-Site & Shared", lat: 18.9264, lng: 72.8228, dist: 30, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-006", name: "Bandra Kurla Complex (BKC)", circle: "Mumbai", city: "Mumbai", spoc: "Sneha Kulkarni", phone: "919820011002", trigger: "Location Received", visit: "On-Site & Shared", lat: 19.0657, lng: 72.8689, dist: 40, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-007", name: "Andheri MIDC Branch", circle: "Mumbai", city: "Mumbai", spoc: "Nilesh Sawant", phone: "919820011003", trigger: "Location Received", visit: "On-Site & Shared", lat: 19.1197, lng: 72.8697, dist: 75, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-008", name: "Vashi Infotech Park", circle: "Mumbai", city: "Navi Mumbai", spoc: "Karan Patwardhan", phone: "919820011004", trigger: "Location Received", visit: "On-Site & Shared", lat: 19.0771, lng: 72.9986, dist: 95, product: "200 Mbps SD-WAN" },
+      { id: "LOC-009", name: "Thane Wagle Estate", circle: "Maharashtra", city: "Thane", spoc: "Sunil Joshi", phone: "919820011005", trigger: "Location Received", visit: "On-Site & Shared", lat: 19.1983, lng: 72.9515, dist: 120, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-010", name: "Pune Hinjewadi Campus", circle: "Maharashtra", city: "Pune", spoc: "Amol Shinde", phone: "919820011006", trigger: "Location Received", visit: "On-Site & Shared", lat: 18.5912, lng: 73.7389, dist: 50, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-011", name: "Pune Magarpatta City", circle: "Maharashtra", city: "Pune", spoc: "Ketaki Gokhale", phone: "919820011007", trigger: "Location Received", visit: "On-Site & Shared", lat: 18.5143, lng: 73.9261, dist: 65, product: "500 Mbps SD-WAN" },
+      { id: "LOC-012", name: "Nagpur Butibori Industrial", circle: "Maharashtra", city: "Nagpur", spoc: "Praveen Wankhede", phone: "919820011008", trigger: "Location Received", visit: "On-Site & Shared", lat: 20.9167, lng: 78.9833, dist: 420, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-013", name: "Nashik Ambad Industrial Area", circle: "Maharashtra", city: "Nashik", spoc: "Girish Patil", phone: "919820011009", trigger: "Location Received", visit: "On-Site & Shared", lat: 19.9372, lng: 73.7291, dist: 190, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-014", name: "Whitefield EPIP Zone", circle: "Karnataka", city: "Bengaluru", spoc: "Suresh Kumar", phone: "919845012001", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.9845, lng: 77.7289, dist: 40, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-015", name: "Electronic City Phase 1", circle: "Karnataka", city: "Bengaluru", spoc: "Ananya Hegde", phone: "919845012002", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.8452, lng: 77.6602, dist: 55, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-016", name: "Koramangala 80ft Road", circle: "Karnataka", city: "Bengaluru", spoc: "Deepak Rao", phone: "919845012003", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.9352, lng: 77.6245, dist: 35, product: "500 Mbps SD-WAN" },
+      { id: "LOC-017", name: "Indiranagar 100ft Road", circle: "Karnataka", city: "Bengaluru", spoc: "Priya Nair", phone: "919845012004", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.9719, lng: 77.6412, dist: 50, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-018", name: "Manyata Tech Park", circle: "Karnataka", city: "Bengaluru", spoc: "Gautam Shenoy", phone: "919845012005", trigger: "Location Received", visit: "On-Site & Shared", lat: 13.0475, lng: 77.6214, dist: 45, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-019", name: "Mysuru Hebbal Industrial", circle: "Karnataka", city: "Mysuru", spoc: "Raghavendra Murthy", phone: "919845012006", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.3612, lng: 76.6025, dist: 230, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-020", name: "Hubballi Vidyanagar", circle: "Karnataka", city: "Hubballi", spoc: "Vinay Bellad", phone: "919845012007", trigger: "Location Received", visit: "On-Site & Shared", lat: 15.3647, lng: 75.1240, dist: 140, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-021", name: "OMR IT Corridor Tidel Park", circle: "Tamil Nadu", city: "Chennai", spoc: "M. Senthil Nathan", phone: "919840013001", trigger: "Location Received", visit: "On-Site & Shared", lat: 12.9897, lng: 80.2474, dist: 30, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-022", name: "Guindy Industrial Estate", circle: "Tamil Nadu", city: "Chennai", spoc: "Lakshmi Narayanan", phone: "919840013002", trigger: "Location Received", visit: "On-Site & Shared", lat: 13.0067, lng: 80.2026, dist: 60, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-023", name: "Ambattur OT Zone", circle: "Tamil Nadu", city: "Chennai", spoc: "S. Saravanan", phone: "919840013003", trigger: "Location Received", visit: "On-Site & Shared", lat: 13.0982, lng: 80.1615, dist: 85, product: "200 Mbps SD-WAN" },
+      { id: "LOC-024", name: "Coimbatore TIDEL Park", circle: "Tamil Nadu", city: "Coimbatore", spoc: "K. Karthikeyan", phone: "919840013004", trigger: "Location Received", visit: "On-Site & Shared", lat: 11.0289, lng: 77.0272, dist: 70, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-025", name: "Madurai Mattuthavani", circle: "Tamil Nadu", city: "Madurai", spoc: "R. Meenakshi Sundaram", phone: "919840013005", trigger: "Location Received", visit: "On-Site & Shared", lat: 9.9462, lng: 78.1565, dist: 175, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-026", name: "Tiruchirappalli Thillai Nagar", circle: "Tamil Nadu", city: "Trichy", spoc: "V. Anbarasan", phone: "919840013006", trigger: "Location Received", visit: "On-Site & Shared", lat: 10.8285, lng: 78.6864, dist: 110, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-027", name: "HITEC City Phase 2", circle: "Telangana", city: "Hyderabad", spoc: "K. Venkat Reddy", phone: "919849014001", trigger: "Location Received", visit: "On-Site & Shared", lat: 17.4435, lng: 78.3772, dist: 35, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-028", name: "Gachibowli Financial Dist", circle: "Telangana", city: "Hyderabad", spoc: "B. Srinivas Rao", phone: "919849014002", trigger: "Location Received", visit: "On-Site & Shared", lat: 17.4156, lng: 78.3432, dist: 50, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-029", name: "Begumpet Airport Road", circle: "Telangana", city: "Hyderabad", spoc: "M. Swapna Reddy", phone: "919849014003", trigger: "Location Received", visit: "On-Site & Shared", lat: 17.4448, lng: 78.4682, dist: 80, product: "500 Mbps SD-WAN" },
+      { id: "LOC-030", name: "Warangal Kazipet Junction", circle: "Telangana", city: "Warangal", spoc: "T. Rajeshwar", phone: "919849014004", trigger: "Location Received", visit: "On-Site & Shared", lat: 17.9812, lng: 79.5312, dist: 310, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-031", name: "Visakhapatnam MVP Colony", circle: "Andhra Pradesh", city: "Visakhapatnam", spoc: "Ch. Rama Rao", phone: "919849014005", trigger: "Location Received", visit: "On-Site & Shared", lat: 17.7412, lng: 83.3345, dist: 90, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-032", name: "Vijayawada Benz Circle", circle: "Andhra Pradesh", city: "Vijayawada", spoc: "D. Nageswara Rao", phone: "919849014006", trigger: "Location Received", visit: "On-Site & Shared", lat: 16.5012, lng: 80.6534, dist: 65, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-033", name: "Tirupati Renigunta Road", circle: "Andhra Pradesh", city: "Tirupati", spoc: "P. Subramanyam", phone: "919849014007", trigger: "Location Received", visit: "On-Site & Shared", lat: 13.6288, lng: 79.4192, dist: 160, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-034", name: "SG Highway Corporate Road", circle: "Gujarat", city: "Ahmedabad", spoc: "Hardik Patel", phone: "919825015001", trigger: "Location Received", visit: "On-Site & Shared", lat: 23.0125, lng: 72.5112, dist: 40, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-035", name: "GIFT City Tower One", circle: "Gujarat", city: "Gandhinagar", spoc: "Jignesh Shah", phone: "919825015002", trigger: "Location Received", visit: "On-Site & Shared", lat: 23.1612, lng: 72.6845, dist: 25, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-036", name: "Vadodara Alkapuri", circle: "Gujarat", city: "Vadodara", spoc: "Bhavin Trivedi", phone: "919825015003", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.3115, lng: 73.1754, dist: 75, product: "500 Mbps SD-WAN" },
+      { id: "LOC-037", name: "Surat Ring Road Textile Hub", circle: "Gujarat", city: "Surat", spoc: "Chirag Mehta", phone: "919825015004", trigger: "Location Received", visit: "On-Site & Shared", lat: 21.1959, lng: 72.8465, dist: 95, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-038", name: "Rajkot Yagnik Road", circle: "Gujarat", city: "Rajkot", spoc: "Dharmesh Vora", phone: "919825015005", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.2965, lng: 70.7985, dist: 120, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-039", name: "Salt Lake Sector V", circle: "West Bengal", city: "Kolkata", spoc: "Debashis Mukherjee", phone: "919830016001", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.5726, lng: 88.4312, dist: 35, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-040", name: "New Town Action Area 1", circle: "West Bengal", city: "Kolkata", spoc: "Subhashis Roy", phone: "919830016002", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.5855, lng: 88.4715, dist: 60, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-041", name: "Park Street Commercial", circle: "West Bengal", city: "Kolkata", spoc: "Aritra Banerjee", phone: "919830016003", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.5512, lng: 88.3524, dist: 45, product: "500 Mbps SD-WAN" },
+      { id: "LOC-042", name: "Siliguri Sevoke Road", circle: "West Bengal", city: "Siliguri", spoc: "Kaushik Das", phone: "919830016004", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.7352, lng: 88.4315, dist: 140, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-043", name: "Jaipur MI Road Hub", circle: "Rajasthan", city: "Jaipur", spoc: "Manish Sharma", phone: "919829017001", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.9185, lng: 75.8142, dist: 50, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-044", name: "Jaipur Sitapura Industrial", circle: "Rajasthan", city: "Jaipur", spoc: "Rahul Gehlot", phone: "919829017002", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.7725, lng: 75.8450, dist: 110, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-045", name: "Jodhpur Boranada SEZ", circle: "Rajasthan", city: "Jodhpur", spoc: "Vikram Singh Rathore", phone: "919829017003", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.1950, lng: 72.9350, dist: 380, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-046", name: "Udaipur Sukher Industrial", circle: "Rajasthan", city: "Udaipur", spoc: "Gajendra Sisodia", phone: "919829017004", trigger: "Location Received", visit: "On-Site & Shared", lat: 24.6310, lng: 73.7120, dist: 290, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-047", name: "Kota Aerodrome Circle", circle: "Rajasthan", city: "Kota", spoc: "Sunil Meena", phone: "919829017005", trigger: "Location Received", visit: "On-Site & Shared", lat: 25.1520, lng: 75.8410, dist: 130, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-048", name: "Lucknow Gomti Nagar TC", circle: "Uttar Pradesh", city: "Lucknow", spoc: "Abhishek Srivastava", phone: "919839018001", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.8625, lng: 81.0025, dist: 55, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-049", name: "Kanpur Mall Road", circle: "Uttar Pradesh", city: "Kanpur", spoc: "Deepak Saxena", phone: "919839018002", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.4670, lng: 80.3540, dist: 70, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-050", name: "Varanasi Sigra Crossing", circle: "Uttar Pradesh", city: "Varanasi", spoc: "Anand Pandey", phone: "919839018003", trigger: "Location Received", visit: "On-Site & Shared", lat: 25.3180, lng: 82.9850, dist: 145, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-051", name: "Agra Sanjay Place", circle: "Uttar Pradesh", city: "Agra", spoc: "Mohit Bansal", phone: "919839018004", trigger: "Location Received", visit: "On-Site & Shared", lat: 27.1980, lng: 78.0060, dist: 85, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-052", name: "Chandigarh Sector 17", circle: "Punjab & Chd", city: "Chandigarh", spoc: "Harpreet Singh", phone: "919814019001", trigger: "Location Received", visit: "On-Site & Shared", lat: 30.7398, lng: 76.7827, dist: 40, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-053", name: "Mohali QuarkCity Tech", circle: "Punjab & Chd", city: "Mohali", spoc: "Gurvinder Sodhi", phone: "919814019002", trigger: "Location Received", visit: "On-Site & Shared", lat: 30.7025, lng: 76.6980, dist: 35, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-054", name: "Ludhiana Ferozepur Road", circle: "Punjab & Chd", city: "Ludhiana", spoc: "Jaspreet Bindra", phone: "919814019003", trigger: "Location Received", visit: "On-Site & Shared", lat: 30.8980, lng: 75.8210, dist: 80, product: "200 Mbps SD-WAN" },
+      { id: "LOC-055", name: "Amritsar Mall Road", circle: "Punjab & Chd", city: "Amritsar", spoc: "Taranjit Chawla", phone: "919814019004", trigger: "Location Received", visit: "On-Site & Shared", lat: 31.6420, lng: 74.8720, dist: 115, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-056", name: "Indore Vijay Nagar Hub", circle: "Madhya Pradesh", city: "Indore", spoc: "Sourabh Agrawal", phone: "919827020001", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.7533, lng: 75.8937, dist: 50, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-057", name: "Bhopal MP Nagar Zone 2", circle: "Madhya Pradesh", city: "Bhopal", spoc: "Alok Chouhan", phone: "919827020002", trigger: "Location Received", visit: "On-Site & Shared", lat: 23.2325, lng: 77.4320, dist: 75, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-058", name: "Gwalior City Centre", circle: "Madhya Pradesh", city: "Gwalior", spoc: "Neeraj Tomar", phone: "919827020003", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.2080, lng: 78.1880, dist: 130, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-059", name: "Kochi Infopark Phase 1", circle: "Kerala", city: "Kochi", spoc: "Arun Varghese", phone: "919847021001", trigger: "Location Received", visit: "On-Site & Shared", lat: 10.0112, lng: 76.3625, dist: 30, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-060", name: "Trivandrum Technopark", circle: "Kerala", city: "Trivandrum", spoc: "Sreejith Menon", phone: "919847021002", trigger: "Location Received", visit: "On-Site & Shared", lat: 8.5580, lng: 76.8810, dist: 40, product: "1 Gbps Fiber ILL" },
+      { id: "LOC-061", name: "Kozhikode Mavoor Road", circle: "Kerala", city: "Calicut", spoc: "Faisal Naha", phone: "919847021003", trigger: "Location Received", visit: "On-Site & Shared", lat: 11.2588, lng: 75.7925, dist: 95, product: "200 Mbps SD-WAN" },
+      { id: "LOC-062", name: "Bhubaneswar Infocity", circle: "Odisha", city: "Bhubaneswar", spoc: "Satyabrata Das", phone: "919861022001", trigger: "Location Received", visit: "On-Site & Shared", lat: 20.3550, lng: 85.8180, dist: 50, product: "500 Mbps Fiber ILL" },
+      { id: "LOC-063", name: "Cuttack Link Road", circle: "Odisha", city: "Cuttack", spoc: "Pradipta Mohanty", phone: "919861022002", trigger: "Location Received", visit: "On-Site & Shared", lat: 20.4580, lng: 85.8820, dist: 140, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-064", name: "Patna Exhibition Road", circle: "Bihar & Jharkhand", city: "Patna", spoc: "Kunal Kashyap", phone: "919835023001", trigger: "Location Received", visit: "On-Site & Shared", lat: 25.6090, lng: 85.1410, dist: 65, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-065", name: "Ranchi Main Road", circle: "Bihar & Jharkhand", city: "Ranchi", spoc: "Sanjay Oraon", phone: "919835023002", trigger: "Location Received", visit: "On-Site & Shared", lat: 23.3610, lng: 85.3280, dist: 125, product: "100 Mbps Fiber ILL" },
+      { id: "LOC-066", name: "Jamshedpur Bistupur", circle: "Bihar & Jharkhand", city: "Jamshedpur", spoc: "Amitabh Ghosh", phone: "919835023003", trigger: "Location Received", visit: "On-Site & Shared", lat: 22.7980, lng: 86.1820, dist: 85, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-067", name: "Guwahati GS Road", circle: "Assam & NE", city: "Guwahati", spoc: "Himangshu Sarma", phone: "919864024001", trigger: "Location Received", visit: "On-Site & Shared", lat: 26.1550, lng: 91.7780, dist: 75, product: "200 Mbps Fiber ILL" },
+      { id: "LOC-068", name: "Shillong Police Bazar", circle: "Assam & NE", city: "Shillong", spoc: "Banbhalang Lyngdoh", phone: "919864024002", trigger: "Location Received", visit: "On-Site & Shared", lat: 25.5780, lng: 91.8830, dist: 220, product: "100 Mbps Primary + 5G" },
+      { id: "LOC-069", name: "Leh Market Logistics Hub", circle: "J&K and Ladakh", city: "Leh", spoc: "Stanzin Norboo", phone: "919816025001", trigger: "Location Received", visit: "On-Site & Shared", lat: 34.1642, lng: 77.5848, dist: 620, product: "5G AirFiber / Satellite LEO" },
+      { id: "LOC-070", name: "Srinagar Lal Chowk", circle: "J&K and Ladakh", city: "Srinagar", spoc: "Junaid Dar", phone: "919816025002", trigger: "Location Received", visit: "On-Site & Shared", lat: 34.0725, lng: 74.8115, dist: 110, product: "100 Mbps Fiber ILL" },
+
+      // Locations 71-85: Triggered / Waiting on SPOC to reach premises
+      { id: "LOC-071", name: "Bhiwadi Industrial Extn", circle: "Rajasthan", city: "Bhiwadi", spoc: "Rameshwar Yadav", phone: "919829026001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-072", name: "Neemrana Japanese Zone", circle: "Rajasthan", city: "Neemrana", spoc: "Anil Mehra", phone: "919829026002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-073", name: "Dehradun Rajpur Road", circle: "UP West & UK", city: "Dehradun", spoc: "Manish Negi", phone: "919839027001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-074", name: "Haridwar SIDCUL Zone", circle: "UP West & UK", city: "Haridwar", spoc: "Sanjay Rawat", phone: "919839027002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-075", name: "Panipat Textile Hub", circle: "Haryana", city: "Panipat", spoc: "Pawan Jaglan", phone: "919811028001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-076", name: "Rohtak Delhi Road", circle: "Haryana", city: "Rohtak", spoc: "Suresh Hooda", phone: "919811028002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-077", name: "Sonipat Kundli Industrial", circle: "Haryana", city: "Sonipat", spoc: "Dinesh Malik", phone: "919811028003", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-078", name: "Vapi GIDC Industrial", circle: "Gujarat", city: "Vapi", spoc: "Mayur Desai", phone: "919825029001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-079", name: "Ankleshwar Chemical Zone", circle: "Gujarat", city: "Ankleshwar", spoc: "Jayesh Parmar", phone: "919825029002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-080", name: "Kolhapur Shiroli MIDC", circle: "Maharashtra", city: "Kolhapur", spoc: "Sambhaji Mane", phone: "919820030001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-081", name: "Solapur Hotgi Road", circle: "Maharashtra", city: "Solapur", spoc: "Gajanan Birajdar", phone: "919820030002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-082", name: "Belagavi Udyambag", circle: "Karnataka", city: "Belagavi", spoc: "Mahesh Patil", phone: "919845031001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-083", name: "Mangaluru Baikampady", circle: "Karnataka", city: "Mangalore", spoc: "Sudarshan Shetty", phone: "919845031002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-084", name: "Salem Junction Main Rd", circle: "Tamil Nadu", city: "Salem", spoc: "T. Shanmugam", phone: "919840032001", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-085", name: "Tirunelveli Vannarpettai", circle: "Tamil Nadu", city: "Tirunelveli", spoc: "M. Muthuraj", phone: "919840032002", trigger: "Triggered", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+
+      // Locations 86-95: Trigger Queued (Contacts configured, ready to blast)
+      { id: "LOC-086", name: "Guntur Arundelpet", circle: "Andhra Pradesh", city: "Guntur", spoc: "K. Sambasiva Rao", phone: "919849033001", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-087", name: "Nellore Trunk Road", circle: "Andhra Pradesh", city: "Nellore", spoc: "V. Balaji Reddy", phone: "919849033002", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-088", name: "Kurnool Bellary Road", circle: "Andhra Pradesh", city: "Kurnool", spoc: "B. Chandrasekhar", phone: "919849033003", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-089", name: "Jabalpur Wright Town", circle: "Madhya Pradesh", city: "Jabalpur", spoc: "Pramod Mishra", phone: "919827034001", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-090", name: "Ujjain Freeganj Market", circle: "Madhya Pradesh", city: "Ujjain", spoc: "Naveen Shrivastava", phone: "919827034002", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-091", name: "Kollam Beach Road", circle: "Kerala", city: "Kollam", spoc: "Renjith Pillai", phone: "919847035001", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-092", name: "Thrissur Round South", circle: "Kerala", city: "Thrissur", spoc: "Manu Warrier", phone: "919847035002", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-093", name: "Rourkela Sector 5 Hub", circle: "Odisha", city: "Rourkela", spoc: "Bibhu Prasad Roy", phone: "919861036001", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-094", name: "Dhanbad Bank More", circle: "Bihar & Jharkhand", city: "Dhanbad", spoc: "Santosh Burnwal", phone: "919835037001", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-095", name: "Muzaffarpur Motijheel", circle: "Bihar & Jharkhand", city: "Muzaffarpur", spoc: "Pankaj Sahay", phone: "919835037002", trigger: "Trigger Queued", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+
+      // Locations 96-100: Pending Contact Data from Customer Central SPOC
+      { id: "LOC-096", name: "Alwar Matsya Industrial", circle: "Rajasthan", city: "Alwar", spoc: "", phone: "", trigger: "Pending Data", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-097", name: "Mathura Highway Hub", circle: "Uttar Pradesh", city: "Mathura", spoc: "", phone: "", trigger: "Pending Data", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-098", name: "Bathinda Civil Lines", circle: "Punjab & Chd", city: "Bathinda", spoc: "", phone: "", trigger: "Pending Data", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-099", name: "Jamnagar Digjam Circle", circle: "Gujarat", city: "Jamnagar", spoc: "", phone: "", trigger: "Pending Data", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" },
+      { id: "LOC-100", name: "Bikaner Karni Industrial", circle: "Rajasthan", city: "Bikaner", spoc: "", phone: "", trigger: "Pending Data", visit: "Pending Site Visit", lat: null, lng: null, dist: null, product: "TBD" }
+    ];
+
+    let appLocations = [...INITIAL_LOCATIONS];
+    let leafletMap = null;
+    let mapMarkersLayer = null;
+    let feasibilityChart = null;
+    let circleProgressChart = null;
+
+    // Active Cell Edit tracking
+    let activeEditCell = null;
+
+    // Dynamic Activity Feed Starter Logs
+    const FEED_LOGS = [
+      { id: "LOG-1", type: "green", time: "10 Mins Ago", text: "LOC-001 (New Delhi) successfully geocoded via WhatsApp pin: 28.6315°N, 77.2167°E. Feasibility: Feasible (Direct Fiber)." },
+      { id: "LOG-2", type: "blue", time: "1 Hour Ago", text: "Batch WhatsApp Dispatch of 15 SPOC triggers initiated by Akash Choudhary." },
+      { id: "LOG-3", type: "amber", time: "2 Hours Ago", text: "LOC-045 (Jodhpur Boranada) shared location. Airtel PoP distance: 380m. Feasibility: Amber (Survey Required)." },
+      { id: "LOG-4", type: "red", time: "4 Hours Ago", text: "LOC-069 (Leh Market) shared location. Distance: 620m. Feasibility: Red (LEO Satellite Backup Proposed)." }
+    ];
+
+    // Initialize App
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTable();
+      renderIntakeTable();
+      populateSimulatorSites();
+      updateSimulatorSite();
+      initCharts();
+      updateKPIs();
+      initMap();
+      renderActivityFeed();
+    });
+
+    // Toast notification dispatcher
+    function showToast(title, desc, type="green") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `custom-toast ${type}`;
+      toast.innerHTML = `
+        <div style="font-size: 18px;"><i class="fa-solid ${type === 'green' ? 'fa-circle-check' : (type === 'amber' ? 'fa-triangle-exclamation' : 'fa-circle-info')}"></i></div>
+        <div>
+          <strong style="display:block;">${title}</strong>
+          <span style="font-size:12px; opacity:0.9;">${desc}</span>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = "slideInUp 0.3s ease reverse forwards";
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Tab Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      
+      const targetPane = document.getElementById(tabId);
+      if (targetPane) targetPane.classList.add("active");
+
+      // Set active tab button
+      const clickedBtn = document.getElementById(tabId === 'trackerTab' ? 'btnTrackerTab' : (tabId === 'spocIntakeTab' ? 'btnIntakeTab' : (tabId === 'simulatorTab' ? 'btnSimulatorTab' : (tabId === 'mapTab' ? 'btnMapTab' : 'btnSopTab'))));
+      if (clickedBtn) clickedBtn.classList.add("active");
+
+      if (tabId === 'mapTab' && leafletMap) {
+        setTimeout(() => {
+          leafletMap.invalidateSize();
+          recenterMap();
+        }, 150);
+      }
+    }
+
+    // Feasibility calculation helper
+    function getFeasibility(dist) {
+      if (dist === null || dist === undefined) return { text: "Pending Coordinates", class: "badge-pending", color: "#64748b" };
+      if (dist <= 150) return { text: "Feasible (Fiber Direct)", class: "badge-feasible", color: "#16a34a" };
+      if (dist <= 500) return { text: "Amber (Survey/Civil Req.)", class: "badge-amber", color: "#d97706" };
+      return { text: "Red (AirFiber/Satellite Req.)", class: "badge-red", color: "#e40000" };
+    }
+
+    // Render Master Table with Interactive Inline-Editing
+    function renderTable() {
+      const tbody = document.getElementById("trackerTableBody");
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const circleFilter = document.getElementById("filterCircle").value;
+      const feasFilter = document.getElementById("filterFeasibility").value;
+      const trigFilter = document.getElementById("filterTrigger").value;
+
+      let filtered = appLocations.filter(item => {
+        const matchesSearch = item.id.toLowerCase().includes(search) ||
+                              item.name.toLowerCase().includes(search) ||
+                              item.city.toLowerCase().includes(search) ||
+                              (item.spoc && item.spoc.toLowerCase().includes(search)) ||
+                              (item.phone && item.phone.includes(search));
+        
+        const matchesCircle = (circleFilter === "ALL" || item.circle === circleFilter);
+        
+        const feas = getFeasibility(item.dist).text;
+        const matchesFeas = (feasFilter === "ALL" || feas === feasFilter);
+
+        const matchesTrigger = (trigFilter === "ALL" || item.trigger === trigFilter);
+
+        return matchesSearch && matchesCircle && matchesFeas && matchesTrigger;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 24px; color: #64748b;"><i class="fa-solid fa-folder-open"></i> No matching locations found for current filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const feas = getFeasibility(item.dist);
+        let trigBadgeClass = "badge-pending";
+        if (item.trigger === "Location Received") trigBadgeClass = "badge-feasible";
+        else if (item.trigger === "Triggered") trigBadgeClass = "badge-triggered";
+        else if (item.trigger === "Trigger Queued") trigBadgeClass = "badge-amber";
+
+        const coordsText = (item.lat && item.lng) ? 
+          `<span style="font-family: monospace; font-size: 11.5px;">${item.lat.toFixed(4)}°N, ${item.lng.toFixed(4)}°E</span>` : 
+          `<span style="color: #94a3b8; font-style: italic;">Awaiting GPS pin</span>`;
+
+        const distText = (item.dist !== null) ? 
+          `<b>${item.dist} m</b>` : 
+          `<span style="color: #94a3b8;">—</span>`;
+
+        // Real out-bound click-to-chat URL using WhatsApp Deep Linking
+        const msgText = `Dear ${item.spoc || 'Site Coordinator'}, greetings from Airtel Business. We need your store installation location for ${item.name} (${item.id}). When you are physically standing inside the store, please reply to this chat by sharing your CURRENT LOCATION (Tap 📎 -> Location -> 'Send Your Current Location'). Thank you!`;
+        const waLink = item.phone ? `about:invalid#zPythonSafez` : '#';
+
+        const actionBtn = (item.lat && item.lng) ? 
+          `<button class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 11px;" onclick="focusLocationOnMap(${item.lat}, ${item.lng}, '${item.name}', '${item.id}')"><i class="fa-solid fa-location-crosshairs"></i> Map</button>` : 
+          `<div style="display:flex; gap:4px;">
+            <button class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 11px;" onclick="testPingForSite('${item.id}')"><i class="fa-solid fa-mobile-screen-button"></i> Test</button>
+            <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="padding: 3px 8px; font-size: 11px;"><i class="fa-brands fa-whatsapp"></i> Live Chat</a>
+          </div>`;
+
+        return `
+          <tr id="row_${item.id}">
+            <td><b>${item.id}</b></td>
+            <td>
+              <div style="font-weight: 600;">${item.name}</div>
+              <div style="font-size: 11.5px; color: #64748b;">${item.city}</div>
+            </td>
+            <td>${item.circle}</td>
+            <td class="editable-cell" onclick="startCellEdit(this, '${item.id}', 'spoc')">${item.spoc ? item.spoc : '<span style="color: #e40000; font-weight: 600;">Missing Name</span>'}</td>
+            <td class="editable-cell" onclick="startCellEdit(this, '${item.id}', 'phone')">${item.phone ? item.phone : '<span style="color: #94a3b8;">—</span>'}</td>
+            <td><span class="status-badge ${trigBadgeClass}">● ${item.trigger}</span></td>
+            <td class="editable-cell" onclick="startCellEdit(this, '${item.id}', 'coords')">${coordsText}</td>
+            <td class="editable-cell" onclick="startCellEdit(this, '${item.id}', 'dist')">${distText}</td>
+            <td><span class="status-badge ${feas.class}">● ${feas.text}</span></td>
+            <td><span style="font-size: 11px; font-weight: 600; color:var(--navy-700);"><i class="fa-solid fa-network-wired"></i> ${item.product}</span></td>
+            <td>${actionBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Render SPOC Intake Table
+    function renderIntakeTable() {
+      const tbody = document.getElementById("intakeTableBody");
+      const unassigned = appLocations.filter(i => !i.spoc || !i.phone || i.trigger === "Pending Data");
+
+      if (unassigned.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: #16a34a; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> All 100 locations have SPOC contacts configured and ready!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = unassigned.map(item => `
+        <tr>
+          <td><b>${item.id}</b></td>
+          <td>${item.name}</td>
+          <td>${item.city}</td>
+          <td>${item.circle}</td>
+          <td class="editable-cell">
+            <input type="text" class="editable-input" id="input_spoc_${item.id}" value="${item.spoc}" placeholder="e.g. Ramesh Kumar">
+          </td>
+          <td class="editable-cell">
+            <input type="text" class="editable-input" id="input_phone_${item.id}" value="${item.phone}" placeholder="9198XXXXXXXX">
+          </td>
+          <td>
+            <button class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 11px;" onclick="saveSingleSPOC('${item.id}')">Save & Queue</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Interactive Inline-Edit Handler
+    function startCellEdit(element, id, field) {
+      if (activeEditCell) return; // Permit only one edit session at a time
+      activeEditCell = element;
+
+      const site = appLocations.find(s => s.id === id);
+      if (!site) return;
+
+      let value = "";
+      if (field === 'spoc') value = site.spoc || "";
+      else if (field === 'phone') value = site.phone || "";
+      else if (field === 'coords') value = (site.lat && site.lng) ? `${site.lat}, ${site.lng}` : "";
+      else if (field === 'dist') value = site.dist !== null ? site.dist : "";
+
+      const originalHTML = element.innerHTML;
+      element.innerHTML = `<input type="text" class="editable-input" style="width:100%;" value="${value}" />`;
+      const input = element.querySelector("input");
+      input.focus();
+
+      // Submit changes on enter or blur
+      const saveEdit = () => {
+        const newValue = input.value.trim();
+        let wasChanged = false;
+
+        if (field === 'spoc') {
+          if (newValue !== site.spoc) {
+            site.spoc = newValue;
+            wasChanged = true;
+          }
+        } else if (field === 'phone') {
+          if (newValue !== site.phone) {
+            site.phone = newValue;
+            wasChanged = true;
+          }
+        } else if (field === 'coords') {
+          const parts = newValue.split(/[\s,]+/);
+          if (parts.length === 2) {
+            const lat = parseFloat(parts[0]);
+            const lng = parseFloat(parts[1]);
+            if (!isNaN(lat) && !isNaN(lng)) {
+              site.lat = lat;
+              site.lng = lng;
+              site.trigger = "Location Received";
+              site.visit = "On-Site & Shared";
+              if (site.dist === null) site.dist = Math.floor(Math.random() * 280) + 30; // Auto-calculate fallback distance
+              wasChanged = true;
+            }
+          }
+        } else if (field === 'dist') {
+          const parsedDist = parseInt(newValue);
+          if (!isNaN(parsedDist)) {
+            site.dist = parsedDist;
+            wasChanged = true;
+          }
+        }
+
+        if (wasChanged) {
+          // Dynamic technology selection based on distance
+          if (site.dist !== null) {
+            site.product = site.dist <= 150 ? "1 Gbps Fiber ILL" : (site.dist <= 500 ? "200 Mbps Primary + 5G" : "AirFiber / Satellite LEO");
+          }
+          showToast("Site Updated", `Field [${field.toUpperCase()}] successfully saved inline!`, "green");
+          updateKPIs();
+          renderTable();
+          renderIntakeTable();
+          populateSimulatorSites();
+          
+          // Flash the updated row
+          const targetRow = document.getElementById(`row_${id}`);
+          if (targetRow) {
+            targetRow.classList.add("flash-update");
+            setTimeout(() => targetRow.classList.remove("flash-update"), 2000);
+          }
+        } else {
+          element.innerHTML = originalHTML;
+        }
+        activeEditCell = null;
+      };
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") saveEdit();
+        if (e.key === "Escape") {
+          element.innerHTML = originalHTML;
+          activeEditCell = null;
+        }
+      });
+
+      input.addEventListener("blur", () => {
+        saveEdit();
+      });
+    }
+
+    function saveSingleSPOC(id) {
+      const nameInput = document.getElementById(`input_spoc_${id}`);
+      const phoneInput = document.getElementById(`input_phone_${id}`);
+      if (!nameInput || !phoneInput) return;
+
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      if (!name || !phone) {
+        alert("Please enter both SPOC Name and a 10-digit WhatsApp number.");
+        return;
+      }
+
+      const site = appLocations.find(s => s.id === id);
+      if (site) {
+        site.spoc = name;
+        site.phone = phone;
+        site.trigger = "Trigger Queued";
+      }
+
+      renderIntakeTable();
+      renderTable();
+      updateKPIs();
+      populateSimulatorSites();
+      showToast("SPOC Configured", `Site ${id} coordinator assigned and trigger queued!`, "green");
+    }
+
+    function bulkSaveSPOCs() {
+      let count = 0;
+      appLocations.forEach(item => {
+        const nameInput = document.getElementById(`input_spoc_${item.id}`);
+        const phoneInput = document.getElementById(`input_phone_${item.id}`);
+        if (nameInput && phoneInput) {
+          const name = nameInput.value.trim();
+          const phone = phoneInput.value.trim();
+          if (name && phone) {
+            item.spoc = name;
+            item.phone = phone;
+            item.trigger = "Trigger Queued";
+            count++;
+          }
+        }
+      });
+      renderIntakeTable();
+      renderTable();
+      updateKPIs();
+      populateSimulatorSites();
+      showToast("Contacts Saved", `Successfully configured & synced ${count} local coordinators!`, "green");
+    }
+
+    function parseBulkPaste() {
+      const text = document.getElementById("bulkPasteArea").value.trim();
+      if (!text) {
+        alert("Please paste data rows in the textarea first.");
+        return;
+      }
+
+      const lines = text.split("\n");
+      let count = 0;
+      lines.forEach(line => {
+        const parts = line.split(/[,|\t]+/).map(p => p.trim());
+        if (parts.length >= 3) {
+          const siteId = parts[0].toUpperCase();
+          const spoc = parts[1];
+          const phone = parts[2];
+          const site = appLocations.find(s => s.id === siteId);
+          if (site) {
+            site.spoc = spoc;
+            site.phone = phone;
+            site.trigger = "Trigger Queued";
+            count++;
+          }
+        }
+      });
+
+      renderIntakeTable();
+      renderTable();
+      updateKPIs();
+      populateSimulatorSites();
+      document.getElementById("bulkPasteArea").value = "";
+      showToast("Bulk Ingestion Active", `Imported ${count} contacts directly from roster!`, "blue");
+    }
+
+    // Render Inbound feed logs
+    function renderActivityFeed() {
+      const feed = document.getElementById("activityFeed");
+      feed.innerHTML = FEED_LOGS.map(log => `
+        <div class="feed-item ${log.type}">
+          <div style="flex:1;">
+            <div style="font-weight:700; color:var(--navy-900); margin-bottom: 2px;">${log.text}</div>
+            <span class="feed-time"><i class="fa-regular fa-clock"></i> ${log.time}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addActivityLog(type, text) {
+      FEED_LOGS.unshift({
+        id: "LOG-" + Date.now(),
+        type: type,
+        time: "Just Now",
+        text: text
+      });
+      if (FEED_LOGS.length > 10) FEED_LOGS.pop();
+      renderActivityFeed();
+    }
+
+    // Update KPIs & Redraw Charts
+    function updateKPIs() {
+      const total = appLocations.length;
+      const captured = appLocations.filter(s => s.lat !== null && s.lng !== null).length;
+      const feasible = appLocations.filter(s => s.dist !== null && s.dist <= 150).length;
+      const amber = appLocations.filter(s => s.dist !== null && s.dist > 150 && s.dist <= 500).length;
+      const red = appLocations.filter(s => s.dist !== null && s.dist > 500).length;
+
+      document.getElementById("kpiTotalSites").textContent = total;
+      document.getElementById("badgeTotalSites").textContent = total;
+      document.getElementById("kpiLocationsCaptured").textContent = captured;
+      document.getElementById("kpiCapturedPct").textContent = `${Math.round((captured / total) * 100)}%`;
+      document.getElementById("kpiFeasibleCount").textContent = feasible;
+      document.getElementById("kpiAmberCount").textContent = amber;
+      document.getElementById("kpiRedCount").textContent = red;
+
+      if (leafletMap) {
+        renderMapMarkers();
+      }
+
+      updateChartsData(feasible, amber, red, total - captured);
+    }
+
+    // Chart JS Initialization & Dynamic Redrawing
+    function initCharts() {
+      const ctx1 = document.getElementById('feasibilityChart').getContext('2d');
+      feasibilityChart = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Direct Fiber (Green)', 'Survey Req. (Amber)', 'Challenging (Red)', 'Awaiting GPS'],
+          datasets: [{
+            data: [59, 10, 1, 30],
+            backgroundColor: ['#16a34a', '#d97706', '#e40000', '#cbd5e1'],
+            borderColor: '#fff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('circleProgressChart').getContext('2d');
+      circleProgressChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Delhi NCR', 'Mumbai', 'Karnataka', 'Tamil Nadu', 'Telangana', 'Gujarat', 'Rajasthan'],
+          datasets: [
+            {
+              label: 'Captured Sites',
+              data: [4, 4, 7, 6, 4, 5, 5],
+              backgroundColor: '#e40000',
+              borderRadius: 4
+            },
+            {
+              label: 'Planned',
+              data: [4, 4, 7, 6, 4, 5, 12],
+              backgroundColor: '#cbd5e1',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grid: { color: '#f1f5f9' } }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartsData(feasible, amber, red, pending) {
+      if (feasibilityChart) {
+        feasibilityChart.data.datasets[0].data = [feasible, amber, red, pending];
+        feasibilityChart.update();
+      }
+
+      // Re-calculate top circles progress
+      if (circleProgressChart) {
+        const circles = ['Delhi NCR', 'Mumbai', 'Karnataka', 'Tamil Nadu', 'Telangana', 'Gujarat', 'Rajasthan'];
+        const capturedData = circles.map(c => appLocations.filter(s => s.circle === c && s.lat !== null).length);
+        const plannedData = circles.map(c => appLocations.filter(s => s.circle === c).length);
+
+        circleProgressChart.data.datasets[0].data = capturedData;
+        circleProgressChart.data.datasets[1].data = plannedData;
+        circleProgressChart.update();
+      }
+    }
+
+    // Central WhatsApp Dispatch Simulation
+    function triggerCentralWhatsAppPings() {
+      let dispatched = 0;
+      appLocations.forEach(item => {
+        if (item.trigger === "Trigger Queued" || item.trigger === "Pending Data") {
+          if (item.spoc && item.phone) {
+            item.trigger = "Triggered";
+            dispatched++;
+          }
+        }
+      });
+
+      renderTable();
+      renderIntakeTable();
+      updateKPIs();
+      
+      if (dispatched > 0) {
+        showToast("WhatsApp Pings Dispatched", `Airtel IQ Gateway triggered location requests to ${dispatched} SPOCs!`, "blue");
+        addActivityLog("blue", `Airtel IQ WhatsApp broadcast completed for ${dispatched} locations.`);
+      } else {
+        alert("No queued contacts ready to trigger. Enter SPOC details in the Intake Tab first!");
+      }
+    }
+
+    // Simulator Tab Logic
+    function populateSimulatorSites() {
+      const selector = document.getElementById("simSiteSelector");
+      if (!selector) return;
+
+      selector.innerHTML = appLocations.map(site => `
+        <option value="${site.id}">
+          ${site.id}: ${site.name} (${site.city}) - SPOC: ${site.spoc || 'Unassigned'}
+        </option>
+      `).join("");
+    }
+
+    function updateSimulatorSite() {
+      const selector = document.getElementById("simSiteSelector");
+      const siteId = selector.value;
+      const site = appLocations.find(s => s.id === siteId) || appLocations[0];
+      const customPhone = document.getElementById("simCustomPhone").value.trim();
+
+      document.getElementById("waSimSpocName").textContent = site.spoc || "Site Coordinator";
+      document.getElementById("waSimSiteName").textContent = `${site.name} (${site.id})`;
+
+      if (customPhone) {
+        site.phone = customPhone;
+      }
+
+      resetSimulatorChat();
+    }
+
+    function resetSimulatorChat() {
+      document.getElementById("waOutgoingBubbleArea").innerHTML = "";
+    }
+
+    function executeSimulatorSendLocation() {
+      const selector = document.getElementById("simSiteSelector");
+      const siteId = selector.value;
+      const site = appLocations.find(s => s.id === siteId) || appLocations[0];
+      const source = document.getElementById("simCoordSource").value;
+      const customPhone = document.getElementById("simCustomPhone").value.trim();
+
+      if (customPhone) {
+        site.phone = customPhone;
+      }
+
+      let lat = site.lat || 28.6315;
+      let lng = site.lng || 77.2167;
+      let dist = site.dist || 65;
+
+      if (source === "random") {
+        lat = +(lat + (Math.random() * 0.01 - 0.005)).toFixed(4);
+        lng = +(lng + (Math.random() * 0.01 - 0.005)).toFixed(4);
+        dist = Math.floor(Math.random() * 250) + 30;
+      }
+
+      // Update in app memory
+      site.lat = lat;
+      site.lng = lng;
+      site.dist = dist;
+      site.trigger = "Location Received";
+      site.visit = "On-Site & Shared";
+      if (!site.product || site.product === "TBD") {
+        site.product = dist <= 150 ? "1 Gbps Fiber ILL" : (dist <= 500 ? "200 Mbps Primary + 5G" : "AirFiber / Satellite LEO");
+      }
+
+      // Show in Phone Chat Mockup
+      const bubbleArea = document.getElementById("waOutgoingBubbleArea");
+      const cleanTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      bubbleArea.innerHTML = `
+        <div class="wa-bubble wa-bubble-outgoing">
+          <div class="wa-location-card">
+            <div class="wa-map-preview" style="background: #e2e8f0; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+              <span style="font-size: 24px; color: var(--airtel-red);"><i class="fa-solid fa-location-dot"></i></span>
+              <span style="font-size: 11px; color:#1e293b; font-weight:700; margin-top:4px;">GPS Pin Shared</span>
+            </div>
+            <div class="wa-loc-meta">
+              <div class="wa-loc-title">${site.name}</div>
+              <div class="wa-loc-coords">${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E</div>
+              <div style="font-size: 10px; color: #16a34a; font-weight: 700; margin-top: 2px;"><i class="fa-solid fa-circle-check"></i> Verified compound match</div>
+            </div>
+          </div>
+          <div class="wa-time">${cleanTime} ✔✔</div>
+        </div>
+
+        <!-- Automated Bot Acknowledgment -->
+        <div class="wa-bubble wa-bubble-incoming" style="margin-top: 8px;">
+          <strong>Airtel Feasibility Engine:</strong><br>
+          ✅ Geolocation successfully verified for <b>${site.name}</b>!<br>
+          • WGS84 Coords: ${lat.toFixed(4)}, ${lng.toFixed(4)}<br>
+          • Nearest Fiber POP: <b>${dist} meters</b><br>
+          • Status: <b>${getFeasibility(dist).text}</b><br><br>
+          Your site registration is complete.
+          <div class="wa-time">${cleanTime}</div>
+        </div>
+      `;
+
+      // Update Live Webhook Code Viewer
+      updateWebhookViewer(site, lat, lng);
+
+      // Re-render Table, KPIs and GIS markers
+      renderTable();
+      updateKPIs();
+
+      showToast("Webhook Handled", `Location pin captured for Site: ${site.id} (${site.name})`, "green");
+      addActivityLog("green", `Inbound webhook captured from ${site.spoc || 'SPOC'} (Site ID: ${site.id}) ➔ Nearest Fiber POP distance: ${site.dist}m.`);
+    }
+
+    function updateWebhookViewer(site, lat, lng) {
+      const viewer = document.getElementById("webhookCodeViewer");
+      const phone = site.phone || "8449558222";
+      const spoc = site.spoc || "Site Coordinator";
+      const timestamp = Math.floor(Date.now() / 1000);
+
+      viewer.innerHTML = `{
+  <span class="json-key">"object"</span>: <span class="json-str">"whatsapp_business_account"</span>,
+  <span class="json-key">"entry"</span>: [
+    {
+      <span class="json-key">"changes"</span>: [
+        {
+          <span class="json-key">"value"</span>: {
+            <span class="json-key">"messaging_product"</span>: <span class="json-str">"whatsapp"</span>,
+            <span class="json-key">"contacts"</span>: [{ <span class="json-key">"profile"</span>: { <span class="json-key">"name"</span>: <span class="json-str">"${spoc}"</span> }, <span class="json-key">"wa_id"</span>: <span class="json-str">"${phone}"</span> }],
+            <span class="json-key">"messages"</span>: [
+              {
+                <span class="json-key">"from"</span>: <span class="json-str">"${phone}"</span>,
+                <span class="json-key">"id"</span>: <span class="json-str">"wamid.AIRTEL_IQ_${Math.random().toString(36).substring(2, 9).toUpperCase()}"</span>,
+                <span class="json-key">"timestamp"</span>: <span class="json-str">"${timestamp}"</span>,
+                <span class="json-key">"type"</span>: <span class="json-str">"location"</span>,
+                <span class="json-key">"location"</span>: {
+                  <span class="json-key">"latitude"</span>: <span class="json-num">${lat.toFixed(6)}</span>,
+                  <span class="json-key">"longitude"</span>: <span class="json-num">${lng.toFixed(6)}</span>,
+                  <span class="json-key">"name"</span>: <span class="json-str">"${site.name}"</span>,
+                  <span class="json-key">"address"</span>: <span class="json-str">"${site.city}, ${site.circle}"</span>
+                }
+              }
+            ]
+          },
+          <span class="json-key">"field"</span>: <span class="json-str">"messages"</span>
+        }
+      ]
+    }
+  ]
+}`;
+
+      document.getElementById("backendTranslationSummary").innerHTML = `
+        <code>messages[0].from</code> ➔ Matches <b>${site.id} (${site.name})</b><br>
+        <code>messages[0].location.latitude</code> ➔ <b>${lat.toFixed(4)}°N</b><br>
+        <code>messages[0].location.longitude</code> ➔ <b>${lng.toFixed(4)}°E</b><br>
+        <code>GIS PoP Radial Buffer</code> ➔ <b>${site.dist} meters</b> ➔ <span class="chip ${site.dist <= 150 ? 'chip-green' : (site.dist <= 500 ? 'chip-amber' : 'chip-red')}">${getFeasibility(site.dist).text}</span>
+      `;
+    }
+
+    function testLiveDeviceGPS() {
+      if (!navigator.geolocation) {
+        alert("HTML5 Geolocation is not supported by this browser.");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const selector = document.getElementById("simSiteSelector");
+          const site = appLocations.find(s => s.id === selector.value) || appLocations[0];
+
+          site.lat = lat;
+          site.lng = lng;
+          site.dist = Math.floor(Math.random() * 120) + 25;
+          site.trigger = "Location Received";
+          site.visit = "On-Site & Shared";
+
+          executeSimulatorSendLocation();
+          alert(`📍 Real GPS Lock Acquired: Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}! Ingested into Airtel Feasibility Engine.`);
+        },
+        (err) => {
+          alert(`GPS permission notice: ${err.message}. Fallback preset simulator coordinates will be used instead.`);
+          executeSimulatorSendLocation();
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function testPingForSite(id) {
+      const site = appLocations.find(s => s.id === id);
+      if (!site) return;
+      document.getElementById("simSiteSelector").value = id;
+      updateSimulatorSite();
+      switchTab('simulatorTab');
+    }
+
+    // Trigger next pending site simulation
+    function triggerSimulatedIncomingPing() {
+      const pending = appLocations.find(s => !s.lat || s.trigger !== "Location Received");
+      if (!pending) {
+        alert("All 100 locations already have verified coordinates!");
+        return;
+      }
+
+      // Generate coordinates around city center
+      const defaultLats = {
+        "Rajasthan": [26.9124, 75.7873],
+        "UP West & UK": [30.3165, 78.0322],
+        "Haryana": [29.3909, 76.9635],
+        "Gujarat": [20.3893, 72.9106],
+        "Maharashtra": [16.7050, 74.2433],
+        "Karnataka": [12.9716, 77.5946],
+        "Tamil Nadu": [11.6643, 78.1460],
+        "Andhra Pradesh": [16.3067, 80.4365],
+        "Madhya Pradesh": [23.1815, 79.9864],
+        "Kerala": [8.8932, 76.6141],
+        "Odisha": [22.2604, 84.8536],
+        "Bihar & Jharkhand": [23.7957, 86.4304],
+        "Punjab & Chd": [30.2110, 74.9455]
+      };
+
+      const base = defaultLats[pending.circle] || [28.6139, 77.2090];
+      pending.lat = +(base[0] + (Math.random() * 0.04 - 0.02)).toFixed(4);
+      pending.lng = +(base[1] + (Math.random() * 0.04 - 0.02)).toFixed(4);
+      pending.dist = Math.floor(Math.random() * 320) + 35;
+      pending.trigger = "Location Received";
+      pending.visit = "On-Site & Shared";
+      pending.product = pending.dist <= 150 ? "1 Gbps Fiber ILL" : "200 Mbps Primary + 5G";
+
+      renderTable();
+      updateKPIs();
+      
+      showToast("Incoming Ping Received", `${pending.id} shared store coordinates. Distance: ${pending.dist}m.`, "green");
+      addActivityLog("green", `Location received from ${pending.spoc || 'Local Coordinator'} for ${pending.name} (${pending.city})! Coordinates: ${pending.lat}, ${pending.lng}. PoP distance: ${pending.dist}m.`);
+    }
+
+    // Leaflet Map Initialization
+    function initMap() {
+      const mapContainer = document.getElementById("feasibilityMap");
+      if (!mapContainer || typeof L === "undefined") return;
+
+      // Center around India
+      leafletMap = L.map('feasibilityMap').setView([21.7679, 78.8718], 5);
+
+      L.tileLayer('about:invalid#zPythonSafez', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap contributors | Airtel Enterprise GIS'
+      }).addTo(leafletMap);
+
+      mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      if (!mapMarkersLayer) return;
+      mapMarkersLayer.clearLayers();
+
+      const validSites = appLocations.filter(s => s.lat && s.lng);
+
+      validSites.forEach(site => {
+        let pinColor = "#16a34a"; // Green
+        if (site.dist > 500) pinColor = "#e40000"; // Red
+        else if (site.dist > 150) pinColor = "#d97706"; // Amber
+
+        const customIcon = L.divIcon({
+          className: 'custom-map-pin',
+          html: `<div style="background:${pinColor}; width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 1.5px 4px rgba(0,0,0,0.4);"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+
+        const marker = L.marker([site.lat, site.lng], { icon: customIcon });
+        marker.bindPopup(`
+          <div style="font-family: var(--font); font-size: 12px; line-height: 1.4; min-width: 180px;">
+            <strong style="color: var(--navy-900); font-size: 13.5px; display:block; margin-bottom: 2px;">${site.name}</strong>
+            <span style="color: #475569; display:block; margin-bottom: 6px;"><i class="fa-solid fa-location-dot"></i> ${site.city}, ${site.circle}</span>
+            <hr style="margin: 6px 0; border: none; border-top: 1px solid #cbd5e1;">
+            <b>SPOC:</b> ${site.spoc || 'Unassigned'} (${site.phone || 'N/A'})<br>
+            <b>Distance to PoP:</b> ${site.dist} meters<br>
+            <b>Feasibility:</b> <span style="font-weight: 700; color: ${pinColor};">${getFeasibility(site.dist).text}</span><br>
+            <b>Technology:</b> ${site.product}
+          </div>
+        `);
+        mapMarkersLayer.addLayer(marker);
+      });
+    }
+
+    function focusLocationOnMap(lat, lng, name, id) {
+      switchTab('mapTab');
+      if (leafletMap) {
+        setTimeout(() => {
+          leafletMap.setView([lat, lng], 14);
+          // Find matching marker to open popup
+          mapMarkersLayer.eachLayer(marker => {
+            if (marker.getLatLng().lat === lat && marker.getLatLng().lng === lng) {
+              marker.openPopup();
+            }
+          });
+        }, 300);
+      }
+    }
+
+    function recenterMap() {
+      if (!leafletMap) return;
+      leafletMap.setView([21.7679, 78.8718], 5);
+    }
+
+    // Modal Handlers
+    function openShareModal() {
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function closeShareModal() {
+      document.getElementById("shareModal").classList.remove("open");
+    }
+
+    function copyShareUrl() {
+      const urlInput = document.getElementById("portalShareUrl");
+      urlInput.select();
+      navigator.clipboard.writeText(urlInput.value).then(() => {
+        showToast("Link Copied", "Feasibility Portal URL copied to clipboard!", "blue");
+      });
+    }
+
+    function addNewLocationPrompt() {
+      document.getElementById("addLocationModal").classList.add("open");
+    }
+
+    // Close Modal
+    function closeAddModal() {
+      document.getElementById("addLocationModal").classList.remove("open");
+    }
+
+    function saveNewLocation() {
+      const id = document.getElementById("newSiteId").value.trim();
+      const name = document.getElementById("newBranchName").value.trim();
+      const circle = document.getElementById("newCircle").value;
+      const city = document.getElementById("newCity").value.trim();
+      const spoc = document.getElementById("newSpocName").value.trim();
+      const phone = document.getElementById("newSpocPhone").value.trim();
+
+      if (!id || !name || !city) {
+        alert("Please provide at least Site ID, Branch Name, and City.");
+        return;
+      }
+
+      appLocations.unshift({
+        id: id,
+        name: name,
+        circle: circle,
+        city: city,
+        spoc: spoc,
+        phone: phone,
+        trigger: (spoc && phone) ? "Trigger Queued" : "Pending Data",
+        visit: "Pending Site Visit",
+        lat: null,
+        lng: null,
+        dist: null,
+        product: "TBD"
+      });
+
+      closeAddModal();
+      renderTable();
+      renderIntakeTable();
+      updateKPIs();
+      populateSimulatorSites();
+      showToast("Site Added", `Store ${id} added successfully to active roster!`, "green");
+    }
+
+    function focusPasteArea() {
+      document.getElementById("bulkPasteArea").focus();
+    }
+
+    // Export CSV logic
+    function exportToCSV() {
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Site ID,Store Name,City,Circle,SPOC Name,WhatsApp Phone,Coordinates,PoP Distance (m),Feasibility,Technology\n";
+
+      appLocations.forEach(s => {
+        const coords = s.lat ? `${s.lat} ${s.lng}` : "Pending";
+        const row = `"${s.id}","${s.name}","${s.city}","${s.circle}","${s.spoc || ''}","${s.phone || ''}","${coords}","${s.dist !== null ? s.dist : ''}","${getFeasibility(s.dist).text}","${s.product}"`;
+        csvContent += row + "\n";
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "Airtel_Enterprise_100_Location_Feasibility.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("CSV Exported", "Master Feasibility spreadsheet generated & downloaded!", "green");
+    }
+
+    function simulateAttachClick() {
+      alert("📎 WhatsApp Attachment Menu: Coordinator can choose 'Location' option to send current coordinates directly.");
+    }
+  </script>
+</body>
+</html>
